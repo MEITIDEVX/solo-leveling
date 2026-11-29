@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { gameService } from "@/lib/game";
 import { useI18n } from "@/lib/i18n";
+import { startNavigationProgress } from "@/lib/navigation-progress-events";
 
 export type GameSnapshot = Awaited<ReturnType<typeof gameService.getSnapshot>>;
 
@@ -13,6 +14,8 @@ export function useGameSnapshot() {
   const [error, setError] = useState<Error | null>(null);
 
   const refresh = useCallback(async () => {
+    const finish = startNavigationProgress();
+
     try {
       const nextSnapshot = await gameService.initialize(undefined, language);
       setSnapshot(nextSnapshot);
@@ -27,11 +30,13 @@ export function useGameSnapshot() {
       throw nextError;
     } finally {
       setIsLoading(false);
+      finish();
     }
   }, [language]);
 
   useEffect(() => {
     let isActive = true;
+    const finish = startNavigationProgress();
 
     async function loadSnapshot() {
       try {
@@ -57,6 +62,8 @@ export function useGameSnapshot() {
         if (isActive) {
           setIsLoading(false);
         }
+
+        finish();
       }
     }
 
@@ -64,6 +71,7 @@ export function useGameSnapshot() {
 
     return () => {
       isActive = false;
+      finish();
     };
   }, [language]);
 

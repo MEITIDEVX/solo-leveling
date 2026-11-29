@@ -2,7 +2,9 @@
 
 import { useRawInitData } from "@telegram-apps/sdk-react";
 import { useEffect, useState } from "react";
+import AppLoadingScreen from "@/components/app-loading-screen";
 import BottomNavigation from "@/components/bottom-navigation";
+import NavigationProgress from "@/components/navigation-progress";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { gameService } from "@/lib/game";
 
@@ -115,11 +117,14 @@ function BootstrappedApp({
   ]);
 
   if (isLoadingLanguage || !hasLanguagePreference || !hasBooted) {
-    return <div className="min-h-svh bg-background" />;
+    return (
+      <AppLoadingScreen message="Syncing hunter progress" variant="fullscreen" />
+    );
   }
 
   return (
     <div className="min-h-svh bg-background pb-28 text-foreground">
+      <NavigationProgress />
       {children}
       <BottomNavigation />
     </div>

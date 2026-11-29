@@ -176,3 +176,97 @@
     @apply flex justify-center items-center;
   }
 }
+
+@keyframes solo-loading-scan {
+  0% {
+    transform: translateX(-115%);
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(220%);
+    opacity: 0.35;
+  }
+}
+
+@keyframes solo-loading-float {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(0.96);
+  }
+  50% {
+    transform: rotate(45deg) scale(1.03);
+  }
+}
+
+@keyframes solo-loading-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.solo-loading-scan {
+  animation: solo-loading-scan 1.45s ease-in-out infinite;
+}
+
+.solo-loading-float {
+  animation: solo-loading-float 2.4s ease-in-out infinite;
+}
+
+.solo-loading-pulse {
+  animation: solo-loading-pulse 1.7s ease-in-out infinite;
+}
+
+@layer base {
+  :where(a[href], button:enabled):active {
+    opacity: 0.78;
+  }
+}
+
+.solo-route-trail {
+  margin-inline: auto;
+  box-shadow: 0 0 10px #7dd3fc;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .solo-route-trail {
+    animation: solo-route-sweep 1.2s ease-in-out infinite alternate;
+  }
+
+  .solo-route-badge {
+    animation: solo-route-appear 140ms ease-out 140ms backwards;
+  }
+}
+
+@keyframes solo-route-sweep {
+  from { transform: translateX(-55%); }
+  to { transform: translateX(55%); }
+}
+
+@keyframes solo-route-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solo-loading-scan,
+  .solo-loading-float,
+  .solo-loading-pulse {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
+}

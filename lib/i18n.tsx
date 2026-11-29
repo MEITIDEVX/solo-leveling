@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import AppLoadingScreen from "@/components/app-loading-screen";
 import { settingsService } from "@/lib/indexed-db";
 
 export const LANGUAGE_SETTING_KEY = "app-language";
@@ -29,6 +30,7 @@ type I18nContextValue = {
 
 const translations: Record<AppLanguage, Record<string, string>> = {
   en: {
+    "common.loading": "Loading…",
     "action.awesome": "Awesome!",
     "action.backHome": "Back home",
     "action.backQuests": "Back to quests",
@@ -523,6 +525,7 @@ const translations: Record<AppLanguage, Record<string, string>> = {
     "store.usedDate": "Used {date}",
   },
   fa: {
+    "common.loading": "در حال بارگذاری…",
     "action.awesome": "عالیه!",
     "action.backHome": "بازگشت به خانه",
     "action.backQuests": "بازگشت به ماموریت‌ها",
@@ -1147,7 +1150,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   return (
     <I18nContext.Provider value={value}>
       {isLoadingLanguage ? (
-        <div className="min-h-svh bg-background" />
+        <AppLoadingScreen message="Loading language settings" variant="fullscreen" />
       ) : hasLanguagePreference ? (
         children
       ) : (
