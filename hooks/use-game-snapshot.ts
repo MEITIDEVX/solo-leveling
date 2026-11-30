@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { gameService } from "@/lib/game";
 import { useI18n } from "@/lib/i18n";
 import { startNavigationProgress } from "@/lib/navigation-progress-events";
@@ -12,6 +12,10 @@ export function useGameSnapshot() {
   const [snapshot, setSnapshot] = useState<GameSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+
+  useLayoutEffect(() => {
+    if (isLoading) return startNavigationProgress();
+  }, [isLoading]);
 
   const refresh = useCallback(async () => {
     const finish = startNavigationProgress();
@@ -36,7 +40,6 @@ export function useGameSnapshot() {
 
   useEffect(() => {
     let isActive = true;
-    const finish = startNavigationProgress();
 
     async function loadSnapshot() {
       try {
@@ -63,7 +66,6 @@ export function useGameSnapshot() {
           setIsLoading(false);
         }
 
-        finish();
       }
     }
 
@@ -71,7 +73,6 @@ export function useGameSnapshot() {
 
     return () => {
       isActive = false;
-      finish();
     };
   }, [language]);
 
