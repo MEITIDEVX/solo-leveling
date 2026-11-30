@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <permission
+        android:name="com.sololeveling.app.permission.READ_DAILY_QUESTS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.sololeveling.app.permission.READ_DAILY_QUESTS" />
+    <queries>
+        <package android:name="com.sololeveling.widgets" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -23,6 +31,13 @@
             </intent-filter>
 
         </activity>
+
+        <provider
+            android:name=".DailyQuestWidgetProvider"
+            android:authorities="com.sololeveling.app.dailyquests"
+            android:exported="true"
+            android:readPermission="com.sololeveling.app.permission.READ_DAILY_QUESTS"
+            android:writePermission="com.sololeveling.app.permission.READ_DAILY_QUESTS" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

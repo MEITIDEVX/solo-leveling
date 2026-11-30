@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Check, Flame, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toAppDate } from "@/lib/game/date";
+import { fromAppDate, toAppDate } from "@/lib/game/date";
+import { getCurrentStreakDates } from "@/lib/game/task-streak";
 import { translateGameText, useI18n } from "@/lib/i18n";
 import type {
   ActivityEvent,
@@ -342,38 +343,6 @@ function getMissedDatesForTask(activityEvents: ActivityEvent[], taskId: string) 
   return missedDates;
 }
 
-function getCurrentStreakDates({
-  completionDates,
-  taskCreatedDate,
-  today,
-  weeklyOffDay,
-}: {
-  completionDates: Set<AppDate>;
-  taskCreatedDate: AppDate;
-  today: AppDate;
-  weeklyOffDay: number;
-}) {
-  const streakDates = new Set<AppDate>();
-  let cursor =
-    completionDates.has(today) || fromAppDate(today).getDay() === weeklyOffDay
-      ? today
-      : toDateKey(addDays(fromAppDate(today), -1));
-
-  while (cursor >= taskCreatedDate) {
-    const cursorDate = fromAppDate(cursor);
-
-    if (completionDates.has(cursor) || cursorDate.getDay() === weeklyOffDay) {
-      streakDates.add(cursor);
-      cursor = toDateKey(addDays(cursorDate, -1));
-      continue;
-    }
-
-    break;
-  }
-
-  return streakDates;
-}
-
 function getMonthStart(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
@@ -382,10 +351,6 @@ function addDays(date: Date, days: number) {
   const next = new Date(date);
   next.setDate(date.getDate() + days);
   return next;
-}
-
-function fromAppDate(date: AppDate) {
-  return new Date(`${date}T00:00:00`);
 }
 
 function toDateKey(date: Date): AppDate {

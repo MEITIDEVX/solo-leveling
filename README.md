@@ -28,11 +28,10 @@ The installed app creates its own local profile and database. Progress from a
 browser or Telegram installation stays in that installation's storage. Settings
 can save a JSON copy of the local data with Android's document picker.
 
-## Future home-screen widgets
+## Android home-screen widgets
 
-A separate React Native companion app can provide native Android home-screen
-widgets. Each widget instance can store the ID of its selected daily quest. A
-read-only Android content provider in the main app can later expose quest
-summaries to that companion. Both apps can use the same signing key to restrict
-provider access to the companion. The main app owns the completion and streak
-rules.
+[Solo Leveling Widgets](widget-app/README.md) is a separate React Native Android
+app in `widget-app/`. Each home-screen widget selects one active daily quest.
+The main app shares daily quest summaries through a read-only Android content
+provider protected by a signature permission. It owns quest completion, XP,
+and streak calculations.
