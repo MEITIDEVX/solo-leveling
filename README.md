@@ -1,28 +1,38 @@
-# Solo Leveling Mini
+# Solo Leveling
 
-A clean Telegram Mini App starter built with Next.js, React, Tailwind CSS,
-shadcn-style components, and `@telegram-apps/sdk-react`.
+Solo Leveling runs as a Next.js web app and as an offline Android app packaged
+with Capacitor. Progress is stored on the device using Dexie and IndexedDB.
 
-## Getting Started
+## Web development
 
-Run the development server:
+Use Node.js 22 or later and run `npm ci` from the repository root. Run
+`npm run dev` for development or `npm run build` to export the static site to
+`out/`.
 
-```bash
-npm run dev
+## Build the Android APK
+
+Install Android SDK Platform 36 and use JDK 21. The Android project is in
+`android/` and the application ID is `com.sololeveling.app`.
+
+```powershell
+npm run android:sync
+Set-Location android
+.\gradlew.bat assembleDebug
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-In development, the Telegram environment is mocked when the app is opened
-outside Telegram.
+The debug APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
+`npm run android:sync` rebuilds the web app and copies it into the Android
+project. Android Studio can open the same `android/` project.
 
-## Telegram
+The installed app creates its own local profile and database. Progress from a
+browser or Telegram installation stays in that installation's storage. Settings
+can save a JSON copy of the local data with Android's document picker.
 
-- Client SDK setup lives in `instrumentation-client.ts`, `init.ts`, and `mockEnv.ts`.
-- Server-side init data parsing lives in `lib/telegram-validator.tsx`.
-- Raw init data is stored in `localStorage.tma` by `components/app-wrapper.tsx`.
+## Future home-screen widgets
 
-## Scripts
-
-- `npm run dev` starts Next.js.
-- `npm run build` creates a production build.
-- `npm run lint` runs ESLint.
+A separate React Native companion app can provide native Android home-screen
+widgets. Each widget instance can store the ID of its selected daily quest. A
+read-only Android content provider in the main app can later expose quest
+summaries to that companion. Both apps can use the same signing key to restrict
+provider access to the companion. The main app owns the completion and streak
+rules.

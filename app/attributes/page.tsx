@@ -171,7 +171,7 @@ function AttributeRow({ attribute }: { attribute: AttributeWithLevel }) {
                   aria-label={t("attribute.editLabel", {
                     label: getAttributeLabel(attribute, t),
                   })}
-                  href={`/attributes/${attribute.id}/edit`}
+                  href={{ pathname: "/attributes/edit", query: { id: attribute.id } }}
                 >
                   <Pencil className="size-3.5" />
                 </Link>

@@ -22,6 +22,7 @@ import type {
 } from "@/lib/indexed-db/types";
 import { ATTRIBUTE_KEYS, isCoreAttributeKey } from "@/lib/indexed-db/types";
 import { cn } from "@/lib/utils";
+import { questDetailHref } from "@/lib/quest-routes";
 
 type QuestFormScreenProps = {
   taskId?: string;
@@ -207,7 +208,7 @@ const questPresets: QuestPreset[] = [
 export default function QuestFormScreen({ taskId }: QuestFormScreenProps) {
   const { error: loadError, isLoading, snapshot } = useGameSnapshot();
   const { t } = useI18n();
-  const isEditing = Boolean(taskId);
+  const isEditing = taskId !== undefined;
   const task = isEditing
     ? snapshot?.tasks.find((candidate) => candidate.id === taskId)
     : undefined;
@@ -408,7 +409,7 @@ function QuestForm({
 
       if (task) {
         await gameService.updateTask(task.id, taskInput);
-        router.push(`/quests/${task.id}`);
+        router.push(questDetailHref(task.id));
       } else {
         await gameService.createTask(taskInput);
         router.push("/quests");
@@ -429,7 +430,7 @@ function QuestForm({
   return (
     <main className="mx-auto min-h-[calc(100svh-8rem)] w-full max-w-md space-y-4 px-3 py-4">
       <QuestFormHeader
-        backHref={task ? `/quests/${task.id}` : "/quests"}
+        backHref={task ? questDetailHref(task.id) : "/quests"}
         eyebrow={isEditing ? t("quest.control") : t("quest.new")}
         title={isEditing ? t("quest.edit") : t("action.createQuest")}
       />

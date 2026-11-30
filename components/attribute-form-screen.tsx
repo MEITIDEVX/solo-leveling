@@ -32,7 +32,7 @@ export default function AttributeFormScreen({
 }: AttributeFormScreenProps) {
   const { error: loadError, isLoading, snapshot } = useGameSnapshot();
   const { t } = useI18n();
-  const isEditing = Boolean(attributeId);
+  const isEditing = attributeId !== undefined;
   const attribute = isEditing
     ? snapshot?.attributes.find((candidate) => candidate.id === attributeId)
     : undefined;

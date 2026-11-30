@@ -10,6 +10,7 @@ import ProgressionCelebrationModal from "@/components/progression-celebration-mo
 import type { ProgressionModalData } from "@/components/progression-celebration-modal";
 import type { QuestTab } from "@/components/quests-header";
 import { gameService } from "@/lib/game";
+import { questDetailHref } from "@/lib/quest-routes";
 import { toAppDate } from "@/lib/game/date";
 import type {
   AchievementDefinition,
@@ -458,7 +459,7 @@ function NormalQuestCard({
           title: translateGameText(task.title, language) ?? task.title,
         })}
         className="grid min-w-0 flex-1 grid-cols-[4.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#2f8cff]/50"
-        href={`/quests/${task.id}`}
+        href={questDetailHref(task.id)}
       >
         <QuestIconBadge styles={styles}>
           <Icon className={cn("size-6 stroke-[2.3]", styles.icon)} />
@@ -544,7 +545,7 @@ function BossQuestCard({
             title: translateGameText(task.title, language) ?? task.title,
           })}
           className="min-w-0 space-y-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50"
-          href={`/quests/${task.id}`}
+          href={questDetailHref(task.id)}
         >
           <div className="space-y-1">
             <p className="text-sm font-semibold text-violet-400">{t("common.bossQuest")}</p>

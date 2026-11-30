@@ -1,10 +1,15 @@
 import "./globals.css";
+import type { Viewport } from "next";
 import { Toaster } from "sonner";
-import TelegramProvider from "@/components/telegram-provider";
+import AppProvider from "@/components/app-provider";
 
 export const metadata = {
-  title: "Solo Leveling Mini",
-  description: "A clean Telegram Mini App starter.",
+  title: "Solo Leveling",
+  description: "Track quests and hunter progress offline.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#030914",
 };
 
 export default function RootLayout({
@@ -15,7 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en" dir="ltr">
       <body className="font-sans antialiased dark">
-        <TelegramProvider>{children}</TelegramProvider>
+        <AppProvider>{children}</AppProvider>
         <Toaster />
       </body>
     </html>

@@ -28,16 +28,6 @@ import {
 const MAIN_PROGRESS_ID = "progress-main";
 const LANGUAGE_SETTING_KEY = "app-language";
 
-type TelegramIdentity = {
-  id?: number;
-  chatId?: number;
-  first_name?: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  language_code?: string;
-};
-
 type CompletionResult = {
   completion: TaskCompletion;
   overallLevelBefore: number;
@@ -98,11 +88,7 @@ function normalizeAttributeIcon(icon?: string): AttributeIconKey {
   return icon && isAttributeIconKey(icon) ? icon : "sparkles";
 }
 
-async function getProfileId(identity?: TelegramIdentity): Promise<string> {
-  if (identity?.id) {
-    return `profile-${identity.id}`;
-  }
-
+async function getProfileId(): Promise<string> {
   const profiles = await db.profiles.toArray();
   const telegramProfile = profiles.find((profile) => profile.telegramId);
 
@@ -503,20 +489,14 @@ async function completeAvoidanceDeadline(
 }
 
 export const gameService = {
-  async initialize(identity?: TelegramIdentity, seedLanguage?: string) {
+  async initialize(seedLanguage?: string) {
     const timestamp = now();
-    const seedData = getSeedData(seedLanguage ?? identity?.language_code);
-    const profileId = await getProfileId(identity);
+    const seedData = getSeedData(seedLanguage);
+    const profileId = await getProfileId();
     const existingProfile = await db.profiles.get(profileId);
     const profile: UserProfile = {
+      ...existingProfile,
       id: profileId,
-      telegramId: identity?.id ?? existingProfile?.telegramId,
-      chatId: identity?.chatId ?? existingProfile?.chatId,
-      firstName: identity?.first_name ?? existingProfile?.firstName,
-      lastName: identity?.last_name ?? existingProfile?.lastName,
-      username: identity?.username ?? existingProfile?.username,
-      photoUrl: identity?.photo_url ?? existingProfile?.photoUrl,
-      languageCode: identity?.language_code ?? existingProfile?.languageCode,
       createdAt: existingProfile?.createdAt ?? timestamp,
       updatedAt: timestamp,
     };
@@ -1260,6 +1240,6 @@ export const gameService = {
       });
     }
 
-    return this.initialize(undefined, nextSeedLanguage);
+    return this.initialize(nextSeedLanguage);
   },
 };

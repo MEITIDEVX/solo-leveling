@@ -21,7 +21,7 @@ export function useGameSnapshot() {
     const finish = startNavigationProgress();
 
     try {
-      const nextSnapshot = await gameService.initialize(undefined, language);
+      const nextSnapshot = await gameService.initialize(language);
       setSnapshot(nextSnapshot);
       setError(null);
       return nextSnapshot;
@@ -43,7 +43,7 @@ export function useGameSnapshot() {
 
     async function loadSnapshot() {
       try {
-        const nextSnapshot = await gameService.initialize(undefined, language);
+        const nextSnapshot = await gameService.initialize(language);
 
         if (!isActive) {
           return;

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRawInitData } from "@telegram-apps/sdk-react";
 import { useEffect, useState } from "react";
 import AppLoadingScreen from "@/components/app-loading-screen";
 import BottomNavigation from "@/components/bottom-navigation";
@@ -8,75 +7,25 @@ import NavigationProgress from "@/components/navigation-progress";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { gameService } from "@/lib/game";
 
-type TelegramInitUser = {
-  id?: number;
-  chatId?: number;
-  first_name?: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  language_code?: string;
-};
-
-type TelegramInitChat = {
-  id?: number;
-};
-
-function parseTelegramUser(rawInitData?: string): TelegramInitUser | undefined {
-  if (!rawInitData) {
-    return undefined;
-  }
-
-  const params = new URLSearchParams(rawInitData);
-  const userRaw = params.get("user");
-  const chatRaw = params.get("chat");
-
-  if (!userRaw) {
-    return undefined;
-  }
-
-  try {
-    const user = JSON.parse(userRaw) as TelegramInitUser;
-    const chat = chatRaw ? (JSON.parse(chatRaw) as TelegramInitChat) : undefined;
-
-    return {
-      ...user,
-      chatId: chat?.id,
-    };
-  } catch {
-    return undefined;
-  }
-}
-
-export default function AppProvider({
+export default function AppWrapper({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const rawInitData = useRawInitData();
-
   return (
     <I18nProvider>
-      <BootstrappedApp rawInitData={rawInitData}>{children}</BootstrappedApp>
+      <BootstrappedApp>{children}</BootstrappedApp>
     </I18nProvider>
   );
 }
 
 function BootstrappedApp({
   children,
-  rawInitData,
 }: {
   children: React.ReactNode;
-  rawInitData?: string;
 }) {
   const { hasLanguagePreference, isLoadingLanguage, language } = useI18n();
   const [hasBooted, setHasBooted] = useState(false);
-
-  useEffect(() => {
-    if (rawInitData) {
-      localStorage.setItem("tma", rawInitData);
-    }
-  }, [rawInitData]);
 
   useEffect(() => {
     if (isLoadingLanguage || !hasLanguagePreference || hasBooted) {
@@ -86,7 +35,7 @@ function BootstrappedApp({
     let isActive = true;
 
     async function bootLocalGame() {
-      await gameService.initialize(parseTelegramUser(rawInitData), language);
+      await gameService.initialize(language);
       await gameService.applyMissedDailyPenalties();
       await gameService.evaluateBossDeadlines();
       await gameService.evaluateAvoidanceDeadlines();
@@ -108,17 +57,11 @@ function BootstrappedApp({
     return () => {
       isActive = false;
     };
-  }, [
-    hasBooted,
-    hasLanguagePreference,
-    isLoadingLanguage,
-    language,
-    rawInitData,
-  ]);
+  }, [hasBooted, hasLanguagePreference, isLoadingLanguage, language]);
 
   if (isLoadingLanguage || !hasLanguagePreference || !hasBooted) {
     return (
-      <AppLoadingScreen message="Syncing hunter progress" variant="fullscreen" />
+      <AppLoadingScreen message="Loading hunter progress" variant="fullscreen" />
     );
   }
 

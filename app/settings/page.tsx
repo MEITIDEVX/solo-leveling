@@ -1,5 +1,6 @@
 "use client";
 
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -30,6 +31,10 @@ import type { AppLanguage } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useGameSnapshot } from "@/hooks/use-game-snapshot";
+
+const backupExport = registerPlugin<{
+  save(options: { filename: string; json: string }): Promise<{ saved: boolean }>;
+}>("BackupExport");
 
 const weekDays = [
   { labelKey: "settings.weekday.sun", value: 0 },
@@ -79,6 +84,7 @@ export default function SettingsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [resetText, setResetText] = useState("");
   const [isSavingOffDay, setIsSavingOffDay] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [notificationPreferences, setNotificationPreferences] =
     useState<NotificationPreferences>(normalizeNotificationPreferences());
@@ -134,18 +140,26 @@ export default function SettingsPage() {
   }
 
   async function exportData() {
+    setIsExporting(true);
     try {
       const data = await gameService.exportLocalData();
-      const blob = new Blob([JSON.stringify(data, null, 2)], {
+      const json = JSON.stringify(data, null, 2);
+      const filename = `solo-leveling-export-${data.exportedAt.slice(0, 10)}.json`;
+
+      if (Capacitor.getPlatform() === "android") {
+        const result = await backupExport.save({ filename, json });
+        if (result.saved) setNotice(t("settings.exportPrepared"));
+        return;
+      }
+
+      const blob = new Blob([json], {
         type: "application/json",
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
 
       link.href = url;
-      link.download = `solo-leveling-export-${new Date()
-        .toISOString()
-        .slice(0, 10)}.json`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(url);
       setNotice(t("settings.exportPrepared"));
@@ -155,6 +169,8 @@ export default function SettingsPage() {
           ? caughtError.message
           : t("error.exportData"),
       );
+    } finally {
+      setIsExporting(false);
     }
   }
 
@@ -360,6 +376,7 @@ export default function SettingsPage() {
         </p>
         <Button
           className="h-11 w-full rounded-xl border border-[#2f8cff]/70 bg-blue-950/35 text-white hover:bg-blue-950/55"
+          disabled={isExporting}
           onClick={exportData}
           type="button"
           variant="ghost"
